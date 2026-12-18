@@ -1,0 +1,5 @@
+coverage.txt
+*.test
+*.out
+*.prof
+/testdata/fuzz/

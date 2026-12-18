@@ -1,0 +1,2 @@
+# Go source, docs and workflows use LF everywhere, Windows checkouts included.
+* text=auto eol=lf
