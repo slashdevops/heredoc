@@ -1,0 +1,6 @@
+---
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Report a vulnerability
+    url: https://github.com/slashdevops/heredoc/security/advisories/new
+    about: A crash, hang or excessive memory use on some input is a vulnerability. Report it privately here, never in a public issue.

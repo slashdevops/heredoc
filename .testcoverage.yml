@@ -1,0 +1,24 @@
+# Configuration of github.com/vladopajic/go-test-coverage, run by the pull
+# request, main and release workflows.
+# https://github.com/vladopajic/go-test-coverage
+
+# Path to the coverage profile (output of `go test -coverprofile`).
+profile: coverage.txt
+
+# Minimum coverage percentages, in the range [0-100]. The code is at 100%.
+threshold:
+  # Minimum coverage for each file.
+  file: 90
+
+  # Minimum coverage for each package.
+  package: 95
+
+  # Minimum overall coverage.
+  total: 95
+
+# Name of the breakdown file used to report coverage differences.
+breakdown-file-name: ""
+
+diff:
+  # Name of the base breakdown file used to report coverage differences.
+  base-breakdown-file-name: ""
