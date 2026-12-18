@@ -70,5 +70,9 @@ linters:
         - fmt.Println
         - fmt.Fprint
         - fmt.Fprintf
+        - fmt.Fprintln
+        - (*os.File).Write
+        - (*bytes.Buffer).WriteString
+        - (net/http.ResponseWriter).Write
         - (*strings.Builder).WriteString
         - (*strings.Builder).WriteByte

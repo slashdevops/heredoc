@@ -57,6 +57,20 @@ Additions never change `Doc`; they are new functions:
 | 📐 | `Margin`, `Marginf`, `MarginPrefix` | Text whose every line starts with spaces, or that an editor re-indents |
 | 🔹 | `dot.M`, `dot.Mf` | `Margin` for a dot import |
 
+## 🪶 With your dependency graph
+
+`heredoc` has **zero external dependencies**, so it is compatible with any
+dependency graph: adding it adds one module and no transitive requirement,
+and cannot conflict with the versions your other dependencies need.
+
+```text
+$ go list -m all          # in this repository
+github.com/slashdevops/heredoc
+```
+
+The comparison with MakeNowJust/heredoc does not import it either: its code
+is copied into `reference_test.go`.
+
 ## 🐹 Go versions
 
 | Go | Status |

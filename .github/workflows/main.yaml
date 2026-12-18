@@ -69,6 +69,23 @@ jobs:
           echo "**Go Version:** $go_version" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
 
+      - name: Zero external dependencies
+        run: |
+          echo "## 🪶 Dependencies" >> $GITHUB_STEP_SUMMARY
+          mods="$(go list -m all)"
+          if [ "$mods" != "github.com/slashdevops/heredoc" ]; then
+            echo "::error::the module requires other modules:"
+            echo "$mods"
+            exit 1
+          fi
+          imports="$(go list -deps -test -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./... | grep -v '^github.com/slashdevops/heredoc' || true)"
+          if [ -n "$imports" ]; then
+            echo "::error::packages outside the standard library are imported:"
+            echo "$imports"
+            exit 1
+          fi
+          echo "✅ Zero external dependencies: standard library only, tests and examples included." >> $GITHUB_STEP_SUMMARY
+
       - name: Lines of code
         run: |
           echo "## Lines of code" >> $GITHUB_STEP_SUMMARY

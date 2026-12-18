@@ -6,7 +6,7 @@ Follows these guidelines precisely to ensure consistency and maintainability of 
 ## Stack
 
 - Language: Go (Go 1.27+)
-- Framework: Go standard library only; this module has no dependencies, and tests use none either
+- Framework: Go standard library only; this module has zero external dependencies, and its tests and examples use none either
 - Testing: Go's built-in testing package, with fuzzing and benchmarks
 - Lint: golangci-lint, with the linters `.golangci.yaml` enables, in the pull request workflow
 - Dependency Management: Go modules
@@ -23,6 +23,7 @@ Since this is a library build in native go, the files are mostly organized follo
 - dot/ holds the short names for a dot import.
 - reference_test.go holds the implementation of github.com/MakeNowJust/heredoc/v2, with its MIT license: the oracle of the tests. Never edit it.
 - example_test.go contains runnable examples, shown on pkg.go.dev.
+- examples/ contains complete programs, one package main per directory, each with a test of its exact output.
 - benchmark_test.go compares the package with the reference.
 - docs/ contains additional documentation.
 - .github/ contains GitHub-specific files such as workflows for CI/CD.
@@ -56,7 +57,7 @@ Compatibility and performance are the purpose of this library. Keep these true:
 - The allocation is exactly the result's size: `TestDocSizesExactly`.
 - Only ASCII spaces and tabs are ever removed, so valid UTF-8 stays valid.
 - No function keeps state: every one is safe for concurrent use.
-- No dependency: `TestNoDependencies`.
+- Zero external dependencies, in the package, tests and examples: `TestNoDependencies`, and the CI step that checks `go list -m all` and `go list -deps -test ./...`.
 
 ## Testing
 

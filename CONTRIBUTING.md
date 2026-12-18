@@ -18,7 +18,7 @@ flowchart LR
     B --> T["🧪 test first<br/>(red, then green)"]
     T --> C["✍️ commit -s<br/>(DCO)"]
     C --> P["📬 pull request"]
-    P --> CI{"⚙️ checks<br/>race tests on 3 OSes · 386 · 18 platforms<br/>fuzz · lint · coverage ≥ 95% · CodeQL · DCO"}
+    P --> CI{"⚙️ checks<br/>zero dependencies · race tests on 3 OSes · 386<br/>18 platforms · fuzz · lint · coverage ≥ 95% · CodeQL · DCO"}
     CI -- pass --> R["👀 review"] --> M["✅ merge"]
     CI -- fail --> T
 ```
@@ -60,8 +60,13 @@ go test -run '^$' -bench . -benchmem -count 10
   [reference_test.go](reference_test.go). Do not edit the reference.
 - No new allocation, and benchmarks that do not regress, with `benchstat`
   output in the pull request.
-- No new dependency: the module uses the standard library only, tests
-  included. `TestNoDependencies` enforces it.
+- No new dependency: the module has zero external dependencies, and keeps
+  them at zero in the package, its tests and its examples.
+  `TestNoDependencies` and the "Zero external dependencies" CI step enforce
+  it.
+- A new feature comes with an example: a test-checked `Example` in
+  `example_test.go`, and for a whole use case a program under
+  [examples/](examples/README.md) with a test of its exact output.
 - The [invariants](DEVELOPMENT_GUIDELINES.md#invariants) still hold.
 - Exported identifiers documented; docs and examples updated with behaviour.
 - [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) and the

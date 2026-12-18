@@ -1,7 +1,8 @@
 # 🏗️ Architecture
 
-`heredoc` is one small package with no state: every function takes a string
-and returns text. What there is to design is the order of work, so that a
+`heredoc` is one small package with no state and **zero external
+dependencies**: every function takes a string and returns text, using the Go
+standard library only. What there is to design is the order of work, so that a
 call reads its input as few times as possible and allocates once at most.
 
 ## 📦 Package layout
@@ -17,6 +18,9 @@ flowchart TB
         subgraph dot["package dot"]
             D["🔹 dot.go<br/>D · Df · M · Mf"]
         end
+        subgraph examples["🧪 examples/ (package main each)"]
+            EX["cli-usage · sql-queries · text-template<br/>code-generation · append-buffer · margin<br/>error-messages · golden-test · dot-import"]
+        end
         subgraph tests["🧪 tests (package heredoc)"]
             REF["reference_test.go<br/>MakeNowJust/heredoc/v2, the oracle"]
             T["heredoc_test.go · margin_test.go<br/>tables, randomized, fuzz, allocations"]
@@ -26,6 +30,9 @@ flowchart TB
     end
     D --> DOC
     D --> MAR
+    EX --> DOC
+    EX --> MAR
+    EX --> D
     T --> REF
     B --> REF
 ```
@@ -36,7 +43,9 @@ flowchart TB
 | `margin.go` | `Margin`, `Marginf`, `MarginPrefix`, `DefaultMarginPrefix` | Kotlin's `trimMargin` for Go |
 | `doc.go` | The package documentation shown on pkg.go.dev | |
 | `dot/dot.go` | `D`, `Df`, `M`, `Mf` for a dot import | Drop-in for `github.com/MakeNowJust/heredoc/v2/dot` |
-| `reference_test.go` | The implementation of `github.com/MakeNowJust/heredoc/v2`, with its MIT license | Test code only: the oracle and the benchmark baseline |
+| `reference_test.go` | The implementation of `github.com/MakeNowJust/heredoc/v2`, with its MIT license | Test code only: the oracle and the benchmark baseline, copied so that nothing is imported |
+| `benchmark_test.go`, `dot/benchmark_test.go` | Benchmarks against the reference, by size, lines and indentation | See [performance.md](performance.md) |
+| `examples/*/main.go` | Complete programs, each with a test of its exact output | See [examples/README.md](../examples/README.md) |
 
 ## 🧰 API surface
 
@@ -127,7 +136,7 @@ sequenceDiagram
 | 🪶 | Return a substring when nothing is removed | A document with no indentation, or none to remove, costs a scan and no allocation |
 | 🧵 | No state, no cache, no pool | Every function is pure, safe for concurrent use, and has nothing to configure or leak |
 | 🧩 | `unsafe.String` over the result buffer | The same zero-copy conversion `strings.Builder` makes. The buffer is written once, fully, and never again |
-| 🚫 | Standard library only | Nothing to audit or update, for users and for the tests. `TestNoDependencies` fails if `go.mod` ever requires a module |
+| 🪶 | Zero external dependencies | Nothing to audit or update, for users, tests and examples alike. Enforced three ways: `TestNoDependencies` (go.mod requires nothing, no go.sum), and CI checks that `go list -m all` lists only this module and `go list -deps -test ./...` only the standard library and this module |
 
 ## 🧪 How correctness is checked
 
