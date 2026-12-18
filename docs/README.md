@@ -5,7 +5,12 @@ that turns indented raw string literals into here-documents. It is inspired by
 and compatible with
 [github.com/MakeNowJust/heredoc](https://github.com/MakeNowJust/heredoc). The
 API reference and runnable examples are on
-[pkg.go.dev](https://pkg.go.dev/github.com/slashdevops/heredoc).
+[pkg.go.dev](https://pkg.go.dev/github.com/slashdevops/heredoc), and complete
+programs are in [examples/](../examples/README.md).
+
+> 🪶 **Zero external dependencies.** The module imports nothing but the Go
+> standard library, in its package, tests and examples alike, and CI fails
+> any change that adds a dependency.
 
 ## 📦 Install and update
 
@@ -27,6 +32,7 @@ flowchart LR
     B --> D["⚡ performance.md<br/>what it costs"]
     B --> E["🌍 compatibility.md<br/>what it is equal to"]
     E --> F["🔁 migration.md<br/>switch to it"]
+    C --> G["🧪 examples/<br/>complete, tested programs"]
 ```
 
 | | Document | Read it to… |
@@ -35,6 +41,7 @@ flowchart LR
 | ⚙️ | [how-it-works.md](how-it-works.md) | know exactly what `Doc` and `Margin` return, and how they do it in two passes and one allocation |
 | 🧑‍💻 | [usage.md](usage.md) | apply it: CLI help and errors, SQL, templates, generated code, golden tests, reused buffers |
 | 🌍 | [compatibility.md](compatibility.md) | rely on it: parity with MakeNowJust/heredoc, Go versions, platforms, and how other languages define here-documents |
+| 🧪 | [../examples/README.md](../examples/README.md) | run complete programs: CLI help, SQL, templates, code generation, a zero-allocation HTTP handler, margins, errors, golden tests |
 | 🔁 | [migration.md](migration.md) | move from MakeNowJust/heredoc, `strings.TrimSpace`, `dedent` libraries or hand-written helpers |
 | ⚡ | [performance.md](performance.md) | see the benchmarks and what each one means for your program |
 

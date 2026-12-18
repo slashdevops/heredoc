@@ -2,7 +2,11 @@
 
 Recipes for the places multi-line text shows up in a Go program. Every
 snippet compiles against `github.com/slashdevops/heredoc` and the standard
-library.
+library, nothing else: the module has zero external dependencies.
+
+> 🧪 Complete, runnable versions of these recipes, each tested against its
+> output, are in [examples/](../examples/README.md):
+> `go run ./examples/cli-usage -h`.
 
 ```mermaid
 flowchart TD
@@ -156,6 +160,20 @@ func writeBanner(w io.Writer, raw string) error {
 	return err
 }
 ```
+
+## 🗂️ Where to find each recipe as a program
+
+| Recipe | Example |
+| --- | --- |
+| 💻 Command-line help | [examples/cli-usage](../examples/cli-usage/main.go) |
+| ❗ Error messages | [examples/error-messages](../examples/error-messages/main.go) |
+| 🗃️ SQL | [examples/sql-queries](../examples/sql-queries/main.go) |
+| 🧾 Templates | [examples/text-template](../examples/text-template/main.go) |
+| 🏭 Generated code | [examples/code-generation](../examples/code-generation/main.go) |
+| 📐 Margins, YAML, Markdown | [examples/margin](../examples/margin/main.go) |
+| 🧪 Golden output | [examples/golden-test](../examples/golden-test/main_test.go) |
+| 🧱 Reused buffers | [examples/append-buffer](../examples/append-buffer/main.go) |
+| 🔹 Dot import | [examples/dot-import](../examples/dot-import/main.go) |
 
 ## 💡 Tips
 

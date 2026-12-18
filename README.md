@@ -7,10 +7,11 @@
 [![Release](https://github.com/slashdevops/heredoc/actions/workflows/release.yml/badge.svg)](https://github.com/slashdevops/heredoc/actions/workflows/release.yml)
 [![release](https://img.shields.io/github/release/slashdevops/heredoc/all.svg)](https://github.com/slashdevops/heredoc/releases)
 [![CodeQL Advanced](https://github.com/slashdevops/heredoc/actions/workflows/codeql.yml/badge.svg)](https://github.com/slashdevops/heredoc/actions/workflows/codeql.yml)
+[![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?style=plastic)](#-zero-external-dependencies)
 
 **Here-documents for Go: write multi-line text indented with your code, and
-get it back without the indentation. Fast, allocation-lean, and byte-for-byte
-compatible with
+get it back without the indentation. Zero external dependencies, fast,
+allocation-lean, and byte-for-byte compatible with
 [github.com/MakeNowJust/heredoc](https://github.com/MakeNowJust/heredoc).**
 
 > 💡 Inspired by
@@ -37,7 +38,7 @@ Flags:
   -v         verbose
 ```
 
-✅ Standard library only · ✅ Go 1.27+ · ✅ Drop-in for `MakeNowJust/heredoc/v2` ·
+🪶 **Zero external dependencies**: standard library only · ✅ Go 1.27+ · ✅ Drop-in for `MakeNowJust/heredoc/v2` ·
 ✅ 0 allocations when nothing is indented · ✅ 1 exactly-sized allocation otherwise ·
 ✅ Safe for concurrent use
 
@@ -46,8 +47,10 @@ Flags:
 ## 📖 Table of contents
 
 - [🤔 Why](#-why)
+- [🪶 Zero external dependencies](#-zero-external-dependencies)
 - [📦 Install and update](#-install-and-update)
 - [🚀 Quick start](#-quick-start)
+- [🧪 Examples](#-examples)
 - [🧰 API](#-api)
 - [📏 The rules](#-the-rules)
 - [🔁 Migrating from MakeNowJust/heredoc](#-migrating-from-makenowjustheredoc)
@@ -77,6 +80,41 @@ indentation in your output. A *here-document*, the multi-line string of
 shells, Ruby, PHP, Perl, Kotlin, Java and C#, removes what the code added and
 keeps what the text meant. `heredoc` brings that to Go, with no dependency and
 with as little work as it can do.
+
+## 🪶 Zero external dependencies
+
+`heredoc` depends on **nothing but the Go standard library**: not in the
+package, not in its tests, not in its examples. Adding it to your module adds
+exactly one module, and no transitive dependencies.
+
+```text
+$ go list -m all
+github.com/slashdevops/heredoc
+```
+
+| | What it means for you |
+| --- | --- |
+| 🛡️ | **Nothing else to audit.** No third-party code reaches your binary or your supply chain through it |
+| 🔄 | **Nothing to keep updated** but `heredoc` itself; no version conflicts with your other dependencies |
+| 📦 | **No `go.sum` entries** but its own, and nothing extra to vendor or mirror |
+| 🌍 | **Builds wherever Go builds**: pure Go, no cgo, no assembly, no build tags |
+
+It stays that way because CI enforces it on every pull request:
+
+```mermaid
+flowchart LR
+    PR["📬 pull request"] --> A{"🔎 go list -m all<br/>only this module?"}
+    A -- no --> F["❌ fail"]
+    A -- yes --> B{"🔎 go list -deps -test ./...<br/>only std and this module?"}
+    B -- no --> F
+    B -- yes --> C{"🧪 TestNoDependencies<br/>go.mod requires nothing,<br/>no go.sum?"}
+    C -- no --> F
+    C -- yes --> OK["✅ zero dependencies"]
+```
+
+The comparison with `github.com/MakeNowJust/heredoc` in the tests and
+benchmarks does not import it either: its implementation is copied, with its
+MIT license, into [reference_test.go](reference_test.go).
 
 ## 📦 Install and update
 
@@ -209,6 +247,30 @@ More runnable examples are on
 [pkg.go.dev](https://pkg.go.dev/github.com/slashdevops/heredoc#pkg-examples)
 and in [example_test.go](example_test.go).
 
+## 🧪 Examples
+
+The [examples](examples/) folder holds complete programs, each tested against
+its exact output, and each using the standard library only:
+
+| | Example | Shows |
+| --- | --- | --- |
+| 💻 | [cli-usage](examples/cli-usage/main.go) | Help text of a command-line tool with `flag` and `Docf` |
+| 🗃️ | [sql-queries](examples/sql-queries/main.go) | Readable SQL, computed once at start-up, with `Doc` and `Margin` |
+| 🧾 | [text-template](examples/text-template/main.go) | A `text/template` source dedented before parsing |
+| 🏭 | [code-generation](examples/code-generation/main.go) | Generating Go source, validated with `go/format` |
+| 🧱 | [append-buffer](examples/append-buffer/main.go) | An HTTP handler rendering into a pooled buffer, 0 allocations |
+| 📐 | [margin](examples/margin/main.go) | YAML with leading spaces, a Markdown table, formatted columns |
+| ❗ | [error-messages](examples/error-messages/main.go) | Actionable multi-line errors that keep `errors.Is`/`errors.As` |
+| 🧪 | [golden-test](examples/golden-test/main_test.go) | Expected test output written as it prints |
+| 🔹 | [dot-import](examples/dot-import/main.go) | The short names of package `dot` |
+
+```bash
+go run ./examples/cli-usage -h    # ▶️ run one
+go test ./examples/...            # ✅ check them all
+```
+
+Each is explained, with its output, in [examples/README.md](examples/README.md).
+
 ## 🧰 API
 
 | | Function | Returns | Allocations |
@@ -304,29 +366,34 @@ Step by step, and for other libraries: [docs/migration.md](docs/migration.md).
 ## ⚡ Performance
 
 Apple M5 Pro, macOS 27, Go 1.27.5,
-`go test -run '^$' -bench . -benchmem -count 6` (medians). MakeNowJust is
-`github.com/MakeNowJust/heredoc/v2`'s implementation, run by the same
+`go test -run '^$' -bench . -benchmem -count 6 ./...` (medians). MakeNowJust
+is `github.com/MakeNowJust/heredoc/v2`'s implementation, run by the same
 benchmark:
 
 | Input | `heredoc.Doc` | MakeNowJust | Speed-up | Allocations |
 | --- | ---: | ---: | ---: | ---: |
-| 🟢 small, 7 lines, 91 B | 63.7 ns | 97.6 ns | **1.5×** | **1** vs 2 |
-| 🟢 medium, 62 lines, 2.1 KiB | 717 ns | 1 097 ns | **1.5×** | **1** vs 2 |
-| 🟢 large, 1 922 lines, 67 KiB | 32.2 µs | 34.4 µs | **1.07×** | **1** vs 2 |
-| 🟢 flat, nothing to remove, 1.1 KiB | 11.3 ns | 410.8 ns | **36×** | **0** vs 2 |
-| 🟢 first line kept, 4 lines | 40.8 ns | 59.6 ns | **1.5×** | **1** vs 2 |
-| 🧱 `AppendDoc`, small, reused buffer | 52.3 ns | — | | **0** |
+| 🟢 small, 7 lines, 91 B | 58.9 ns | 91.4 ns | **1.55×** | **1** vs 2 |
+| 🟢 first line kept, 4 lines | 37.6 ns | 55.1 ns | **1.46×** | **1** vs 2 |
+| 🟢 medium, 62 lines, 2.1 KiB | 684 ns | 1 056 ns | **1.54×** | **1** vs 2 |
+| 🟢 large, 1 922 lines, 67 KiB | 31.0 µs | 32.6 µs | **1.05×** | **1** vs 2 |
+| 🟢 flat, nothing to remove, 1.1 KiB | 10.5 ns | 390.9 ns | **37×** | **0** vs 2 |
+| 🟢 indented with spaces, 25 lines | 251 ns | 492 ns | **1.96×** | **1** vs 2 |
+| 🟢 `Docf`, two arguments | 76.3 ns | 92.4 ns | **1.21×** | **2** vs 3 |
+| 🧱 `AppendDoc`, small, reused buffer | 49.5 ns | — | | **0** |
+| 📐 `Margin`, small | 49.0 ns | 110.8 ns ¹ | **2.26×** | **1** vs 3 |
 
-Bytes allocated are 31–50% lower: the result is allocated once, at its exact
-size, with no intermediate `[]string`.
+¹ A plain split, trim and join implementation of Kotlin's `trimMargin`.
+
+Bytes allocated are 28–50% lower: the result is allocated once, at its exact
+size, with no intermediate `[]string`. Both grow linearly with the text:
 
 ```mermaid
 xychart-beta
-    title "ns/op, lower is better: bars MakeNowJust/heredoc/v2, line heredoc"
-    x-axis ["small", "first-line", "flat", "medium"]
-    y-axis "ns/op" 0 --> 1200
-    bar [97.6, 59.6, 410.8, 1097]
-    line [63.7, 40.8, 11.3, 717]
+    title "ns/op by lines, lower is better: bars MakeNowJust/heredoc/v2, line heredoc"
+    x-axis ["1", "10", "64", "100", "1000"]
+    y-axis "ns/op" 0 --> 18000
+    bar [41.5, 205.2, 1177, 1892, 17842]
+    line [29.2, 126.6, 747, 1322, 16108]
 ```
 
 Methodology and every benchmark: [docs/performance.md](docs/performance.md).
@@ -335,6 +402,7 @@ Methodology and every benchmark: [docs/performance.md](docs/performance.md).
 
 | | |
 | --- | --- |
+| 🪶 **Dependencies** | None: standard library only, enforced in CI |
 | 🔁 **Behaviour** | `Doc`/`Docf` equal `github.com/MakeNowJust/heredoc/v2` for every input: table tests, a 5 000-document randomized test, and a fuzz target run in CI |
 | 🐹 **Go** | 1.27 and newer |
 | 🖥️ **Tested on** | Linux, macOS and Windows (with `-race`), and linux/386 (32-bit) |
@@ -353,6 +421,7 @@ How it compares with here-documents in other languages:
 | 🏗️ | [docs/architecture.md](docs/architecture.md) | Package layout, API surface, data flow and design decisions |
 | ⚙️ | [docs/how-it-works.md](docs/how-it-works.md) | The rules, the two-pass algorithm, exact sizing, worked examples |
 | 🧑‍💻 | [docs/usage.md](docs/usage.md) | Recipes: CLI help, SQL, templates, code generation, tests, buffers |
+| 🧪 | [examples/README.md](examples/README.md) | Complete, tested programs, with their output |
 | 🌍 | [docs/compatibility.md](docs/compatibility.md) | MakeNowJust parity, platforms, other languages' here-documents |
 | 🔁 | [docs/migration.md](docs/migration.md) | Moving from MakeNowJust/heredoc and other approaches |
 | ⚡ | [docs/performance.md](docs/performance.md) | Benchmarks, charts and how to read them |

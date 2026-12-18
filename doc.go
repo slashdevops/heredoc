@@ -52,9 +52,15 @@
 //
 // returns "  SELECT id\n    FROM users".
 //
+// # Zero dependencies
+//
+// The module has zero external dependencies: the package, its tests and its
+// examples use the Go standard library only, and CI keeps it that way.
+// Adding it to a module adds no transitive requirement.
+//
 // # Installing
 //
-// The package uses the standard library only and needs Go 1.27 or newer:
+// The package needs Go 1.27 or newer:
 //
 //	go get github.com/slashdevops/heredoc@latest
 //

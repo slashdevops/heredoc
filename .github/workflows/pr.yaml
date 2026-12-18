@@ -51,6 +51,26 @@ jobs:
         with:
           go-version-file: ./go.mod
 
+      # The module has zero external dependencies, by design: go.mod
+      # requires nothing, and no package, test or example imports anything
+      # outside the standard library and this module.
+      - name: Zero external dependencies
+        run: |
+          echo "## 🪶 Dependencies" >> $GITHUB_STEP_SUMMARY
+          mods="$(go list -m all)"
+          if [ "$mods" != "github.com/slashdevops/heredoc" ]; then
+            echo "::error::the module requires other modules:"
+            echo "$mods"
+            exit 1
+          fi
+          imports="$(go list -deps -test -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./... | grep -v '^github.com/slashdevops/heredoc' || true)"
+          if [ -n "$imports" ]; then
+            echo "::error::packages outside the standard library are imported:"
+            echo "$imports"
+            exit 1
+          fi
+          echo "✅ Zero external dependencies: standard library only, tests and examples included." >> $GITHUB_STEP_SUMMARY
+
       # A 32-bit int changes the largest indentation and the size
       # arithmetic: run the whole suite on one, not only build it.
       - name: Test on 32-bit (linux/386)

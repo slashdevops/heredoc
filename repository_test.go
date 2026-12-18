@@ -41,16 +41,20 @@ func TestNoDiagramUsesAnHTMLEntity(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	docs, err := filepath.Glob("docs/*.md")
-	if err != nil {
-		t.Fatal(err)
+	for _, dir := range []string{"docs", "examples"} {
+		more, err := filepath.Glob(filepath.Join(dir, "*.md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		files = append(files, more...)
 	}
 
 	block := regexp.MustCompile("(?s)```mermaid\r?\n(.*?)```")
 	entity := regexp.MustCompile(`&(quot|lt|gt|amp|#[0-9]+);`)
 	diagrams := 0
 
-	for _, f := range append(files, docs...) {
+	for _, f := range files {
 		raw, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)

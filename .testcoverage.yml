@@ -16,6 +16,12 @@ threshold:
   # Minimum overall coverage.
   total: 95
 
+# The examples are programs, checked by their output tests; the gate measures
+# the library.
+exclude:
+  paths:
+    - ^examples/
+
 # Name of the breakdown file used to report coverage differences.
 breakdown-file-name: ""
 
